@@ -1,0 +1,323 @@
+import type { BankAccount, Beneficiary, CurrencyCode, Transaction, VirtualCard } from '../types/banking.ts';
+
+export const FX_RATES_TO_USD: Record<CurrencyCode, number> = {
+  USD: 1.0,
+  EUR: 1.0842,
+  GBP: 1.2695,
+  CHF: 1.1328,
+};
+
+export const CURRENCY_META: Record<CurrencyCode, { symbol: string; label: string; country: string }> = {
+  USD: { symbol: '$', label: 'US Dollar', country: 'United States' },
+  EUR: { symbol: '€', label: 'Euro', country: 'Eurozone' },
+  GBP: { symbol: '£', label: 'British Pound', country: 'United Kingdom' },
+  CHF: { symbol: 'CHF ', label: 'Swiss Franc', country: 'Switzerland' },
+};
+
+export const INITIAL_ACCOUNTS: BankAccount[] = [
+  {
+    id: 'acc-usd',
+    currency: 'USD',
+    name: 'Primary Operating USD',
+    balance: 1842500.4,
+    ibanOrAccount: '4009 8821 0492 7710',
+    routingCode: '021000021',
+    bic: 'SQR4US33XXX',
+    bankName: 'SQR400 Clearing Bank NA',
+    bankLocation: 'New York, US',
+    dailyLimit: 2500000,
+  },
+  {
+    id: 'acc-eur',
+    currency: 'EUR',
+    name: 'Eurozone Treasury EUR',
+    balance: 964320.15,
+    ibanOrAccount: 'DE89 3704 0044 0532 0130 00',
+    routingCode: '37040044',
+    bic: 'SQR4DEFFXXX',
+    bankName: 'SQR400 Frankfurt Clearing GmbH',
+    bankLocation: 'Frankfurt, DE',
+    dailyLimit: 1500000,
+  },
+  {
+    id: 'acc-gbp',
+    currency: 'GBP',
+    name: 'Sterling Settlement GBP',
+    balance: 418900.0,
+    ibanOrAccount: 'GB29 SQR4 6016 1331 9268 19',
+    routingCode: '60-16-13',
+    bic: 'SQR4GB2LXXX',
+    bankName: 'SQR400 London Treasury Ltd',
+    bankLocation: 'London, UK',
+    dailyLimit: 1000000,
+  },
+  {
+    id: 'acc-chf',
+    currency: 'CHF',
+    name: 'Helvetic Reserve CHF',
+    balance: 612400.75,
+    ibanOrAccount: 'CH93 0076 2011 6238 5295 7',
+    routingCode: '00762',
+    bic: 'SQR4CHZZXXX',
+    bankName: 'SQR400 Zurich AG',
+    bankLocation: 'Zurich, CH',
+    dailyLimit: 1200000,
+  },
+];
+
+export const INITIAL_BENEFICIARIES: Beneficiary[] = [
+  {
+    id: 'ben-1',
+    name: 'Nordic Freight & Logistics GmbH',
+    bankName: 'Hanseatic Commercial Bank',
+    country: 'Germany',
+    currency: 'EUR',
+    ibanOrAccount: 'DE44 5001 0517 5407 3249 31',
+    bic: 'HANSDEFFXXX',
+    defaultRail: 'SWIFT MT103',
+    category: 'Supply Chain',
+  },
+  {
+    id: 'ben-2',
+    name: 'Helvetia Precision Robotics AG',
+    bankName: 'Alpine Cantonal Bank',
+    country: 'Switzerland',
+    currency: 'CHF',
+    ibanOrAccount: 'CH56 0483 5012 3456 7800 9',
+    bic: 'ALPCCHZZ80A',
+    defaultRail: 'SWIFT MT103',
+    category: 'Equipment Vendor',
+  },
+  {
+    id: 'ben-3',
+    name: 'Thames Clearing Partners LLP',
+    bankName: 'Albion Merchant Clearing',
+    country: 'United Kingdom',
+    currency: 'GBP',
+    ibanOrAccount: 'GB82 ALBM 2019 9044 1182 30',
+    bic: 'ALBMGB2LXXX',
+    defaultRail: 'SWIFT MT202',
+    category: 'Liquidity Partner',
+  },
+  {
+    id: 'ben-4',
+    name: 'Pacific Semiconductor Corp',
+    bankName: 'Meridian Pacific Bank',
+    country: 'United States',
+    currency: 'USD',
+    ibanOrAccount: '8820 4419 3001 9920',
+    bic: 'MRPAUS6SXXX',
+    defaultRail: 'Fedwire ACH',
+    category: 'Hardware Supplier',
+  },
+];
+
+export const INITIAL_TRANSACTIONS: Transaction[] = [
+  {
+    id: 'tx-1001',
+    reference: 'SQR-261127-8841',
+    uetr: '9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d',
+    timestamp: '2026-11-27T14:18:00Z',
+    valueDate: '2026-11-27',
+    accountId: 'acc-eur',
+    currency: 'EUR',
+    amount: 142500.0,
+    fee: 25.0,
+    direction: 'Debit',
+    rail: 'SWIFT MT103',
+    status: 'Clearing',
+    counterpartyName: 'Nordic Freight & Logistics GmbH',
+    counterpartyBank: 'Hanseatic Commercial Bank',
+    counterpartyIban: 'DE44 5001 0517 5407 3249 31',
+    counterpartyBic: 'HANSDEFFXXX',
+    chargeBearer: 'OUR',
+    remittanceInfo: 'INV-2026-4412 CONTAINER FREIGHT SETTLEMENT Q4',
+    mt103Payload: `{1:F01SQR4DEFFXXX0000000000}{2:I103HANSDEFFXXXXN}{3:{121:9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d}}{4:
+:20:SQR-261127-8841
+:23B:CRED
+:32A:261127EUR142500,00
+:50K:/DE89370400440532013000
+SQR400 TREASURY SANDBOX OPS
+FRANKFURT DE
+:57A:HANSDEFFXXX
+:59:/DE44500105175407324931
+NORDIC FREIGHT & LOGISTICS GMBH
+:70:INV-2026-4412 CONTAINER FREIGHT SETTLEMENT Q4
+:71A:OUR
+-}`,
+  },
+  {
+    id: 'tx-1002',
+    reference: 'SQR-261126-7319',
+    uetr: '4f3c8a12-7c90-4a1e-8e23-119a0b44e821',
+    timestamp: '2026-11-26T16:42:00Z',
+    valueDate: '2026-11-26',
+    accountId: 'acc-usd',
+    currency: 'USD',
+    amount: 320000.0,
+    fee: 0.0,
+    direction: 'Credit',
+    rail: 'Fedwire ACH',
+    status: 'Settled',
+    counterpartyName: 'Apex Industrial Holdings',
+    counterpartyBank: 'Liberty Commercial Trust',
+    counterpartyIban: '9910 3384 1120 4091',
+    counterpartyBic: 'LCTUUS33XXX',
+    chargeBearer: 'SHA',
+    remittanceInfo: 'Q4 ENTERPRISE LICENSING RETAINER',
+  },
+  {
+    id: 'tx-1003',
+    reference: 'SQR-261125-6092',
+    uetr: '7c2e1900-44b1-4099-a9d3-88b4c9e21044',
+    timestamp: '2026-11-25T10:05:00Z',
+    valueDate: '2026-11-25',
+    accountId: 'acc-chf',
+    currency: 'CHF',
+    amount: 88400.0,
+    fee: 18.0,
+    direction: 'Debit',
+    rail: 'SWIFT MT103',
+    status: 'Settled',
+    counterpartyName: 'Helvetia Precision Robotics AG',
+    counterpartyBank: 'Alpine Cantonal Bank',
+    counterpartyIban: 'CH56 0483 5012 3456 7800 9',
+    counterpartyBic: 'ALPCCHZZ80A',
+    chargeBearer: 'SHA',
+    remittanceInfo: 'PO-8840 OPTICAL SENSOR CALIBRATION BATCH',
+    mt103Payload: `{1:F01SQR4CHZZXXX0000000000}{2:I103ALPCCHZZ80AN}{3:{121:7c2e1900-44b1-4099-a9d3-88b4c9e21044}}{4:
+:20:SQR-261125-6092
+:23B:CRED
+:32A:261125CHF88400,00
+:50K:/CH9300762011623852957
+SQR400 TREASURY SANDBOX OPS
+ZURICH CH
+:57A:ALPCCHZZ80A
+:59:/CH5604835012345678009
+HELVETIA PRECISION ROBOTICS AG
+:70:PO-8840 OPTICAL SENSOR CALIBRATION BATCH
+:71A:SHA
+-}`,
+  },
+  {
+    id: 'tx-1004',
+    reference: 'SQR-261124-5104',
+    uetr: '2e91f801-1182-47d1-903f-65a0c102d889',
+    timestamp: '2026-11-24T09:12:00Z',
+    valueDate: '2026-11-24',
+    accountId: 'acc-gbp',
+    currency: 'GBP',
+    amount: 45000.0,
+    fee: 15.0,
+    direction: 'Debit',
+    rail: 'SWIFT MT202',
+    status: 'Settled',
+    counterpartyName: 'Thames Clearing Partners LLP',
+    counterpartyBank: 'Albion Merchant Clearing',
+    counterpartyIban: 'GB82 ALBM 2019 9044 1182 30',
+    counterpartyBic: 'ALBMGB2LXXX',
+    chargeBearer: 'OUR',
+    remittanceInfo: 'TREASURY LIQUIDITY REBALANCE NOV',
+  },
+  {
+    id: 'tx-1005',
+    reference: 'SQR-261123-4420',
+    uetr: '5a09d2c4-8e71-4c22-b411-9012f38a77b2',
+    timestamp: '2026-11-23T18:30:00Z',
+    valueDate: '2026-11-23',
+    accountId: 'acc-usd',
+    currency: 'USD',
+    amount: 12490.0,
+    fee: 0.0,
+    direction: 'Debit',
+    rail: 'Card Network',
+    status: 'Settled',
+    counterpartyName: 'Cloud Compute Infrastructure',
+    counterpartyBank: 'Visa Commercial Clearing',
+    counterpartyIban: 'CARD •••• 4008',
+    counterpartyBic: 'VISAUS31',
+    chargeBearer: 'SHA',
+    remittanceInfo: 'MONTHLY SERVER CLUSTER SETTLEMENT',
+  },
+  {
+    id: 'tx-1006',
+    reference: 'SQR-261122-3908',
+    uetr: '1d77b430-6a21-4e88-88f2-33c091a55e10',
+    timestamp: '2026-11-22T11:50:00Z',
+    valueDate: '2026-11-22',
+    accountId: 'acc-eur',
+    currency: 'EUR',
+    amount: 19800.0,
+    fee: 0.0,
+    direction: 'Credit',
+    rail: 'SEPA Instant',
+    status: 'Reversed',
+    counterpartyName: 'Boreal Packaging SAS',
+    counterpartyBank: 'Banque Commerciale Lyon',
+    counterpartyIban: 'FR76 3000 6000 0112 3456 7890 189',
+    counterpartyBic: 'BCLYFRPPXXX',
+    chargeBearer: 'SHA',
+    remittanceInfo: 'RETURNED: DUPLICATE INVOICE REFERENCE 2291',
+  },
+];
+
+export const INITIAL_CARDS: VirtualCard[] = [
+  {
+    id: 'card-1',
+    label: 'Cloud & Infrastructure',
+    holderName: 'ELENA VANCE',
+    last4: '4008',
+    maskedPan: '4532 •••• •••• 4008',
+    fullPan: '4532 8910 3421 4008',
+    expiry: '09/29',
+    cvv: '842',
+    currency: 'USD',
+    linkedAccountId: 'acc-usd',
+    monthlyLimit: 50000,
+    monthlySpent: 12490,
+    frozen: false,
+    network: 'Visa Corporate',
+  },
+  {
+    id: 'card-2',
+    label: 'EMEA Vendor Procurement',
+    holderName: 'ELENA VANCE',
+    last4: '9124',
+    maskedPan: '5412 •••• •••• 9124',
+    fullPan: '5412 7702 1844 9124',
+    expiry: '11/28',
+    cvv: '319',
+    currency: 'EUR',
+    linkedAccountId: 'acc-eur',
+    monthlyLimit: 35000,
+    monthlySpent: 8420,
+    frozen: false,
+    network: 'Mastercard Commercial',
+  },
+  {
+    id: 'card-3',
+    label: 'Executive Travel & FX',
+    holderName: 'MARCUS CHEN',
+    last4: '7731',
+    maskedPan: '4532 •••• •••• 7731',
+    fullPan: '4532 6104 9982 7731',
+    expiry: '04/30',
+    cvv: '605',
+    currency: 'GBP',
+    linkedAccountId: 'acc-gbp',
+    monthlyLimit: 20000,
+    monthlySpent: 1850,
+    frozen: true,
+    network: 'Visa Corporate',
+  },
+];
+
+export const CASHFLOW_SERIES = [
+  { day: 'Nov 21', inflow: 145000, outflow: 92000 },
+  { day: 'Nov 22', inflow: 88000, outflow: 64000 },
+  { day: 'Nov 23', inflow: 210000, outflow: 118000 },
+  { day: 'Nov 24', inflow: 96000, outflow: 134000 },
+  { day: 'Nov 25', inflow: 174000, outflow: 99000 },
+  { day: 'Nov 26', inflow: 320000, outflow: 121000 },
+  { day: 'Nov 27', inflow: 162000, outflow: 142500 },
+];

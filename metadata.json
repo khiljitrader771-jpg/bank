@@ -1,0 +1,8 @@
+{
+  "name": "Remix Remix SQR400 Treasury",
+  "description": "Multi-currency digital banking and SWIFT wire simulation workbench.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
